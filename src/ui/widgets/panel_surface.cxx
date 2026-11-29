@@ -28,7 +28,7 @@ void PanelSurface::paintSelf(PaintContext& context)
                               theme.colors.shadow});
 
     const float opacity = backdropAvailable_ ? 0.9F : 1.0F;
-    context.draw().addRect({box, corners, core::Color::fromHex(0x0B0C0E, backdropAvailable_ ? 0.8F : 1.0F)});
+    context.draw().addRect({box, corners, core::Color::fromHex(0x07060E, backdropAvailable_ ? 0.85F : 1.0F)});
     context.draw().addHero({box,
                             corners,
                             theme.colors.heroTint,

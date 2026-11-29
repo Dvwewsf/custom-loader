@@ -16,8 +16,9 @@ namespace loader::platform
 namespace
 {
 
-constexpr wchar_t kInputClass[] = L"loader.gg.input";
-constexpr wchar_t kStageClass[] = L"loader.gg.stage";
+constexpr wchar_t kInputClass[] = L"wallstreat.input";
+constexpr wchar_t kStageClass[] = L"wallstreat.stage";
+
 
 void registerWindowClass(const wchar_t* name, WNDPROC procedure)
 {

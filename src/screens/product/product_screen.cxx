@@ -1,6 +1,8 @@
 #include "screens/product/product_screen.hxx"
 
+#include "auth/license_vault.hxx"
 #include "auth/validation.hxx"
+#include "core/utf.hxx"
 #include "screens/header_bar.hxx"
 #include "screens/messages.hxx"
 #include "screens/products.hxx"
@@ -19,14 +21,14 @@ namespace
 using ui::layout::Align;
 using ui::layout::Axis;
 
-constexpr float kPosterWidth = 220.0F;
-constexpr float kColumnGap = 28.0F;
-constexpr float kDescriptionWidth = 376.0F;
-constexpr float kButtonWidth = 128.0F;
+constexpr float kPosterWidth = 200.0F;
+constexpr float kColumnGap = 24.0F;
+constexpr float kDescriptionWidth = 340.0F;
+constexpr float kButtonWidth = 120.0F;
 constexpr float kInfoRadius = 18.0F;
-constexpr float kRowGap = 26.0F;
-constexpr float kTopSpace = 1.0F;
-constexpr float kBottomSpace = 1.15F;
+constexpr float kRowGap = 22.0F;
+constexpr float kCardWidth = 250.0F;
+constexpr float kScreenPadding = 24.0F;
 
 }
 
@@ -73,13 +75,17 @@ void ProductScreen::buildLayout(ui::UiContext& context, const std::u32string& la
     const ui::theme::Theme& theme = context.theme();
     const ProductInfo& info = products()[product_];
 
+    // Root column fills the panel with uniform padding so nothing can bleed past
+    // the window edges.
     auto root = std::make_unique<ui::Stack>(
-        context, Axis::Column, 0.0F, core::Insets{16.0F, 0.0F, 16.0F, 16.0F}, Align::Center);
-    root->add<ui::Widget>().style().flexGrow = kTopSpace;
+        context, Axis::Column, 0.0F, core::Insets::uniform(kScreenPadding), Align::Center);
 
-    auto& row = root->add<ui::Stack>(Axis::Row, kColumnGap, core::Insets{}, Align::Start);
+    auto& row = root->add<ui::Stack>(Axis::Row, kColumnGap, core::Insets{}, Align::Center);
+
+    // Left: product poster with fixed width so it stays inside the panel.
     row.add<ui::ProductPoster>(info.art, kPosterWidth);
 
+    // Middle: title, description, key input, action buttons.
     auto& middle = row.add<ui::Stack>(Axis::Column, 0.0F, core::Insets{}, Align::Start);
     middle.add<ui::Label>(std::u32string(info.name), theme.type.display, ui::TextTone::Primary);
 
@@ -110,10 +116,12 @@ void ProductScreen::buildLayout(ui::UiContext& context, const std::u32string& la
     auto& feedback = middle.add<ui::Stack>(Axis::Column, 0.0F, core::Insets{2.0F, 10.0F, 0.0F, 0.0F});
     message_ = &feedback.add<ui::InlineMessage>();
 
+    // Right: status card with fixed width, anchored inside the row bounds.
     auto& card = row.add<ui::GlassSurface>(kInfoRadius);
     card.style().axis = Axis::Column;
     card.style().padding = core::Insets::uniform(20.0F);
     card.style().gap = 18.0F;
+    card.style().width = kCardWidth;
     card.add<ui::InfoRow>(ui::icons::kEqualizer,
                           ui::Str::InfoInjectionType,
                           info.injection == InjectionType::Internal ? ui::Str::InjectionInternal
@@ -123,8 +131,6 @@ void ProductScreen::buildLayout(ui::UiContext& context, const std::u32string& la
     licenseReveal_ = &card.add<ui::Revealer>();
     licenseRow_ =
         &licenseReveal_->add<ui::InfoRow>(ui::icons::kTime, ui::Str::InfoLicense, ui::Str::DurationLifetime);
-
-    root->add<ui::Widget>().style().flexGrow = kBottomSpace;
 
     key_->setOnChanged(
         [this]
@@ -138,7 +144,13 @@ void ProductScreen::buildLayout(ui::UiContext& context, const std::u32string& la
 
     keyRow_->setRevealed(true, false);
     if (const std::optional<auth::LicenseDuration> existing = services_.licenses.find(product_))
+    {
         showLicensed(*existing, false);
+    }
+    else if (const auto saved = auth::LicenseVault::load())
+    {
+        key_->setText(core::utf::decodeUtf8(*saved));
+    }
 
     content_ = std::move(root);
 }
@@ -212,7 +224,9 @@ void ProductScreen::submit()
 
     auth::ActivationRequest request;
     request.product = std::u32string(products()[product_].name);
-    request.licenseKey = normalized;
+    // UnoAuth stores and looks up keys in their hyphenated form. Use the
+    // formatted field value, not the validation-only normalized value.
+    request.licenseKey = key_->text();
     operation_ = services_.auth.activateProduct(
         std::move(request), [this](const auth::AuthResult& result) { completeActivation(result); });
 }
@@ -227,13 +241,19 @@ void ProductScreen::completeActivation(const auth::AuthResult& result)
         const auth::LicenseDuration duration = result.duration.value_or(auth::LicenseDuration::Lifetime);
         services_.licenses.set(product_, duration);
         key_->setError(false);
-        message_->show(ui::Str::KeyAccepted, ui::TextTone::Success);
+        if (result.customMessage)
+            message_->show(*result.customMessage, ui::TextTone::Success);
+        else
+            message_->show(ui::Str::KeyAccepted, ui::TextTone::Success);
         showLicensed(duration, true);
         return;
     }
 
     key_->setError(true);
-    message_->show(describeAuthError(*result.error), ui::TextTone::Danger);
+    if (result.customMessage)
+        message_->show(*result.customMessage, ui::TextTone::Danger);
+    else if (result.error.has_value())
+        message_->show(describeAuthError(*result.error), ui::TextTone::Danger);
 }
 
 }

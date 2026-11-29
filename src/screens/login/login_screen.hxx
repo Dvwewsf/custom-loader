@@ -1,11 +1,7 @@
-#pragma once
-
-#include "core/secret_string.hxx"
+#include "screens/register/license_key.hxx"
 #include "screens/screen.hxx"
 #include "ui/widgets/button.hxx"
-#include "ui/widgets/checkbox.hxx"
 #include "ui/widgets/inline_message.hxx"
-#include "ui/widgets/link.hxx"
 #include "ui/widgets/text_field.hxx"
 
 #include <memory>
@@ -27,27 +23,23 @@ public:
 
 private:
     void buildLayout(ui::UiContext& context);
-    void restoreSavedCredentials();
+    void restoreSavedKey();
     void clearFeedback();
     void showFieldIssue(ui::TextField& field, ui::Str message);
     void submit();
-    void startSignIn();
-    void completeSignIn(const auth::AuthResult& result, bool usedSavedSecret);
+    void completeSignIn(const auth::AuthResult& result);
     void setBusy(bool busy);
     void cancelBusy();
 
     Services services_;
     std::optional<LoginPrefill> prefill_;
 
-    ui::TextField* username_ = nullptr;
-    ui::TextField* password_ = nullptr;
-    ui::Checkbox* remember_ = nullptr;
+    ui::TextField* key_ = nullptr;
     ui::InlineMessage* message_ = nullptr;
     ui::Button* signIn_ = nullptr;
-    ui::Link* createAccount_ = nullptr;
+    LicenseKeyTransform keyTransform_;
 
-    core::SecretString storedSecret_;
-    core::SecretString retainedPassword_;
+    core::SecretString retainedKey_;
     std::unique_ptr<auth::PendingOperation> operation_;
     bool busy_ = false;
 };

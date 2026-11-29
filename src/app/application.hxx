@@ -2,7 +2,7 @@
 
 #include "app/system_clipboard.hxx"
 #include "app/ui_scheduler.hxx"
-#include "auth/mock_auth_service.hxx"
+#include "auth/unoauth_service.hxx"
 #include "gpu/composition/composition.hxx"
 #include "gpu/device.hxx"
 #include "gpu/swap_chain.hxx"
@@ -99,7 +99,7 @@ private:
     storage::Logger logger_;
     storage::CredentialVault vault_;
     storage::Settings settings_;
-    auth::MockAuthService auth_;
+    auth::UnoAuthService auth_;
     ui::UiContext ui_;
     ui::Localization::Subscription languageSubscription_;
     ui::input::InputRouter input_;

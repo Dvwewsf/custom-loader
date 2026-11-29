@@ -7,6 +7,7 @@ namespace loader::app
 
 auth::TimerId UiScheduler::post(std::chrono::milliseconds delay, std::function<void()> task)
 {
+    std::lock_guard lock(mutex_);
     const auth::TimerId id = nextId_++;
     entries_.push_back({id, Clock::now() + delay, std::move(task)});
     return id;
@@ -14,6 +15,7 @@ auth::TimerId UiScheduler::post(std::chrono::milliseconds delay, std::function<v
 
 void UiScheduler::cancel(auth::TimerId id)
 {
+    std::lock_guard lock(mutex_);
     std::erase_if(entries_, [id](const Entry& entry) { return entry.id == id; });
 }
 
@@ -22,16 +24,19 @@ void UiScheduler::runDue()
     const Clock::time_point now = Clock::now();
 
     std::vector<Entry> due;
-    for (auto it = entries_.begin(); it != entries_.end();)
     {
-        if (it->due <= now)
+        std::lock_guard lock(mutex_);
+        for (auto it = entries_.begin(); it != entries_.end();)
         {
-            due.push_back(std::move(*it));
-            it = entries_.erase(it);
-        }
-        else
-        {
-            ++it;
+            if (it->due <= now)
+            {
+                due.push_back(std::move(*it));
+                it = entries_.erase(it);
+            }
+            else
+            {
+                ++it;
+            }
         }
     }
 
@@ -42,6 +47,7 @@ void UiScheduler::runDue()
 
 std::optional<std::chrono::milliseconds> UiScheduler::timeUntilNext() const
 {
+    std::lock_guard lock(mutex_);
     if (entries_.empty())
         return std::nullopt;
 
@@ -50,5 +56,6 @@ std::optional<std::chrono::milliseconds> UiScheduler::timeUntilNext() const
         std::chrono::duration_cast<std::chrono::milliseconds>(earliest->due - Clock::now());
     return std::max(remaining, std::chrono::milliseconds(0));
 }
+
 
 }

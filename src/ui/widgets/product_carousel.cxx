@@ -78,11 +78,12 @@ ProductCarousel::ProductCarousel(UiContext& context) : Widget(context)
         context_.fonts(), context_.theme().type.icon, std::u32string(1, icons::kArrowUpRight));
 }
 
-void ProductCarousel::addProduct(std::u32string title, render::ArtImage image)
+void ProductCarousel::addProduct(std::u32string title, render::ArtImage image, bool comingSoon)
 {
     Item item;
     item.title = std::move(title);
     item.image = image;
+    item.comingSoon = comingSoon;
     item.shaped = text::shapeText(context_.fonts(), context_.theme().type.cardTitle, item.title);
     items_.push_back(std::move(item));
     invalidate();
@@ -361,16 +362,24 @@ void ProductCarousel::paintSelf(PaintContext& context)
     for (std::size_t i = 0; i < items_.size(); ++i)
         placements.push_back(placementFor(i));
 
-    std::vector<std::size_t> order(items_.size());
-    std::ranges::iota(order, std::size_t{0});
-    std::ranges::sort(
-        order, [&](std::size_t a, std::size_t b) { return placements[a].depth < placements[b].depth; });
-
-    for (const std::size_t index : order)
+    // Draw only the active card and its immediate neighbors (previous / next).
+    std::vector<std::size_t> visible;
+    const std::size_t count = items_.size();
+    for (std::size_t i = 0; i < count; ++i)
     {
-        if (placements[index].opacity >= kMinPaintOpacity)
-            paintCard(context, index, placements[index]);
+        const float dist = std::fabs(wrappedDistance(static_cast<float>(i) - static_cast<float>(selected_),
+                                                     static_cast<float>(count)));
+        if (dist <= 1.0F)
+            visible.push_back(i);
     }
+
+    // Back-to-front: side cards first, active card last (strictly on top).
+    std::ranges::sort(visible, [&](std::size_t a, std::size_t b) {
+        return placements[a].depth < placements[b].depth;
+    });
+
+    for (const std::size_t index : visible)
+        paintCard(context, index, placements[index]);
 
     paintDots(context);
 }
@@ -392,7 +401,7 @@ void ProductCarousel::paintCard(PaintContext& context, std::size_t index, const 
     const float radius = kCornerRadius * (box.width / (frontHeight() * kAspect));
     const render::Corners corners = render::Corners::uniform(radius);
 
-    context.draw().pushTransform({}, placement.opacity);
+    context.draw().pushTransform({}, 1.0F);
 
     context.useBack();
     context.draw().addShadow({box,

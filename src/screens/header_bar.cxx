@@ -46,7 +46,7 @@ std::unique_ptr<ui::Widget> makeHeaderBar(ui::UiContext& context,
         auto& back = left.add<ui::IconButton>(ui::icons::kArrowLeft, ui::IconButton::Tone::Neutral);
         back.setOnClick(options.onBack);
     }
-    left.add<ui::Label>(U"loader.gg", theme.type.brand, ui::TextTone::Primary);
+    left.add<ui::Label>(U"Wallstreat", theme.type.brand, ui::TextTone::Primary);
 
     if (options.titleId)
         bar->add<ui::Label>(*options.titleId, theme.type.heading, ui::TextTone::Primary);

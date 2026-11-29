@@ -14,7 +14,8 @@ bool isUsernameCharacter(char32_t character)
 
 bool isLicenseCharacter(char32_t character)
 {
-    return (character >= U'A' && character <= U'Z') || (character >= U'0' && character <= U'9');
+    return (character >= U'A' && character <= U'Z') || (character >= U'a' && character <= U'z') ||
+           (character >= U'0' && character <= U'9');
 }
 
 }
@@ -62,7 +63,8 @@ FieldIssue validateLicenseKey(std::u32string_view normalizedKey)
         if (!isLicenseCharacter(character))
             return FieldIssue::InvalidCharacters;
     }
-    return normalizedKey.size() == kLicenseKeyLength ? FieldIssue::None : FieldIssue::Incomplete;
+    return (normalizedKey.size() >= 12 && normalizedKey.size() <= 32) ? FieldIssue::None : FieldIssue::Incomplete;
 }
+
 
 }

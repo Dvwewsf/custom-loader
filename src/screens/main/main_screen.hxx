@@ -1,6 +1,7 @@
 #pragma once
 
 #include "screens/screen.hxx"
+#include "ui/widgets/inline_message.hxx"
 #include "ui/widgets/product_carousel.hxx"
 
 #include <string>
@@ -29,6 +30,7 @@ private:
     std::u32string username_;
     std::unique_ptr<ui::Widget> header_;
     ui::ProductCarousel* carousel_ = nullptr;
+    ui::InlineMessage* message_ = nullptr;
 };
 
 }

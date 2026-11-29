@@ -14,8 +14,7 @@ enum class ArtImage : int
     ApexLegends = 3,
     DayZ = 4,
     Rust = 5,
-    Pubg = 6,
-    RainbowSixSiege = 7,
+    Pubg = 6,    RainbowSixSiege = 7,
     CallOfDuty = 8,
     GrandTheftAutoV = 9,
 };

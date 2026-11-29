@@ -4,9 +4,7 @@
 #include "screens/login/login_screen.hxx"
 #include "screens/main/main_screen.hxx"
 #include "screens/product/product_screen.hxx"
-#include "screens/register/register_screen.hxx"
 #include "screens/shell.hxx"
-#include "screens/welcome/welcome_screen.hxx"
 
 #include <array>
 #include <memory>
@@ -32,18 +30,6 @@ void paintScreen(Screen& screen, ui::PaintContext& paint)
     {
         header->layout({0.0F, 0.0F, size.width, Shell::kCustomHeaderHeight});
         header->paint(paint);
-    }
-}
-
-void warmWelcome(WelcomeScreen& welcome, ui::PaintContext& paint)
-{
-    const core::Size size = welcome.panelSize();
-    const std::unique_ptr<ui::Widget> content = welcome.takeContent();
-    content->layout({0.0F, 0.0F, size.width, size.height});
-    for (const float progress : kProgressSteps)
-    {
-        welcome.bar().seek(progress);
-        content->paint(paint);
     }
 }
 
@@ -74,18 +60,6 @@ void warmUp(ui::UiContext& context, const Services& services, ui::PaintContext& 
     {
         LoginScreen login(context, services, std::nullopt);
         paintScreen(login, paint);
-        break;
-    }
-    case WarmScreen::Register:
-    {
-        RegisterScreen registration(context, services);
-        paintScreen(registration, paint);
-        break;
-    }
-    case WarmScreen::Welcome:
-    {
-        WelcomeScreen welcome(context, services, user);
-        warmWelcome(welcome, paint);
         break;
     }
     case WarmScreen::Main:

@@ -11,7 +11,7 @@ namespace loader::storage
 namespace
 {
 
-constexpr wchar_t kApplicationFolder[] = L"loader.gg";
+constexpr wchar_t kApplicationFolder[] = L"Wallstreat";
 
 std::filesystem::path defaultRoot()
 {

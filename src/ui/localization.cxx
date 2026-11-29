@@ -11,8 +11,9 @@ using Table = std::array<const char32_t*, kStrCount>;
 
 constexpr Table kEnglish = {
     U"Welcome back",
-    U"Sign in to continue to loader.gg",
+    U"Sign in to continue to Wallstreat",
     U"Username",
+
     U"Password",
     U"Confirm password",
     U"Remember me",
@@ -41,7 +42,7 @@ constexpr Table kEnglish = {
     U"Passwords do not match.",
     U"Check the password confirmation.",
     U"Enter your license key.",
-    U"License key must have 16 characters.",
+    U"License key must have 12 to 32 characters.",
     U"License key can only contain letters and numbers.",
     U"Check your license key.",
     U"Incorrect username or password.",
@@ -84,11 +85,12 @@ constexpr Table kEnglish = {
     U"battles. Gear up and drop in.",
     U"Grand Theft Auto V is an open-world action adventure set in Los Santos. Play three criminals pulling "
     U"off heists, or take the chaos online.",
+    U"Coming soon",
 };
 
 constexpr Table kGerman = {
     U"Willkommen zurück",
-    U"Melde dich an, um bei loader.gg fortzufahren",
+    U"Melde dich an, um bei Wallstreat fortzufahren",
     U"Benutzername",
     U"Passwort",
     U"Passwort bestätigen",
@@ -161,11 +163,12 @@ constexpr Table kGerman = {
     U"Rüste dich aus und spring rein.",
     U"Grand Theft Auto V ist ein Open-World-Actionabenteuer in Los Santos. Spiele drei Kriminelle bei großen "
     U"Raubzügen oder stürze dich online ins Chaos.",
+    U"Demnächst verfügbar",
 };
 
 constexpr Table kSpanish = {
     U"Bienvenido de nuevo",
-    U"Inicia sesión para continuar en loader.gg",
+    U"Inicia sesión para continuar en Wallstreat",
     U"Usuario",
     U"Contraseña",
     U"Confirmar contraseña",
@@ -238,11 +241,12 @@ constexpr Table kSpanish = {
     U"Equípate y lánzate a la partida.",
     U"Grand Theft Auto V es una aventura de acción de mundo abierto en Los Santos. Juega con tres criminales "
     U"en grandes golpes o sumérgete en el caos online.",
+    U"Pronto disponible",
 };
 
 constexpr Table kRussian = {
     U"С возвращением",
-    U"Войдите, чтобы продолжить в loader.gg",
+    U"Войдите, чтобы продолжить в Wallstreat",
     U"Имя пользователя",
     U"Пароль",
     U"Подтвердите пароль",
@@ -272,7 +276,7 @@ constexpr Table kRussian = {
     U"Пароли не совпадают.",
     U"Проверьте подтверждение пароля.",
     U"Введите лицензионный ключ.",
-    U"Ключ должен содержать 16 символов.",
+    U"Ключ должен содержать от 12 до 32 символов.",
     U"Ключ: только буквы и цифры.",
     U"Проверьте лицензионный ключ.",
     U"Неверное имя пользователя или пароль.",
@@ -315,11 +319,12 @@ constexpr Table kRussian = {
     U"Warzone. Экипируйтесь и прыгайте в бой.",
     U"Grand Theft Auto V — приключенческий экшен с открытым миром в Лос-Сантосе. Играйте за троих "
     U"преступников, проворачивающих ограбления, или окунитесь в хаос онлайн.",
+    U"Скоро будет",
 };
 
 constexpr Table kFrench = {
     U"Content de vous revoir",
-    U"Connectez-vous pour continuer sur loader.gg",
+    U"Connectez-vous pour continuer sur Wallstreat",
     U"Nom d'utilisateur",
     U"Mot de passe",
     U"Confirmer le mot de passe",
@@ -392,11 +397,12 @@ constexpr Table kFrench = {
     U"Warzone. Équipez-vous et lancez-vous.",
     U"Grand Theft Auto V est une aventure d'action en monde ouvert à Los Santos. Incarnez trois criminels "
     U"qui enchaînent les braquages, ou plongez dans le chaos en ligne.",
+    U"Bientôt disponible",
 };
 
 constexpr Table kPortuguese = {
     U"Bem-vindo de volta",
-    U"Entre para continuar no loader.gg",
+    U"Entre para continuar no Wallstreat",
     U"Usuário",
     U"Senha",
     U"Confirmar senha",
@@ -469,11 +475,12 @@ constexpr Table kPortuguese = {
     U"Equipe-se e entre na partida.",
     U"Grand Theft Auto V é uma aventura de ação em mundo aberto em Los Santos. Jogue com três criminosos em "
     U"grandes assaltos ou entre no caos online.",
+    U"Em breve",
 };
 
 constexpr Table kTurkish = {
     U"Tekrar hoş geldin",
-    U"loader.gg'ye devam etmek için giriş yap",
+    U"Wallstreat'ye devam etmek için giriş yap",
     U"Kullanıcı adı",
     U"Şifre",
     U"Şifreyi onayla",
@@ -546,11 +553,12 @@ constexpr Table kTurkish = {
     U"Hazırlan ve oyuna katıl.",
     U"Grand Theft Auto V, Los Santos'ta geçen açık dünya aksiyon macerasıdır. Üç suçluyla büyük soygunlar "
     U"yap ya da kaosu çevrimiçi yaşa.",
+    U"Yakında",
 };
 
 constexpr Table kPolish = {
     U"Witaj ponownie",
-    U"Zaloguj się, aby kontynuować w loader.gg",
+    U"Zaloguj się, aby kontynuować w Wallstreat",
     U"Nazwa użytkownika",
     U"Hasło",
     U"Potwierdź hasło",
@@ -623,11 +631,12 @@ constexpr Table kPolish = {
     U"się i dołącz do gry.",
     U"Grand Theft Auto V to otwartoświatowa gra akcji w Los Santos. Wciel się w trzech przestępców "
     U"planujących napady lub wejdź w chaos online.",
+    U"Wkrótce",
 };
 
 constexpr Table kItalian = {
     U"Bentornato",
-    U"Accedi per continuare su loader.gg",
+    U"Accedi per continuare su Wallstreat",
     U"Nome utente",
     U"Password",
     U"Conferma password",
@@ -700,6 +709,7 @@ constexpr Table kItalian = {
     U"Equipaggiati e unisciti alla partita.",
     U"Grand Theft Auto V è un'avventura d'azione open world a Los Santos. Gioca con tre criminali impegnati "
     U"in colpi audaci o immergiti nel caos online.",
+    U"In arrivo",
 };
 
 const Table& tableFor(Language language)

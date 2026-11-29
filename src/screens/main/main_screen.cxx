@@ -2,6 +2,7 @@
 
 #include "screens/header_bar.hxx"
 #include "screens/products.hxx"
+#include "ui/widgets/inline_message.hxx"
 #include "ui/widgets/stack.hxx"
 
 namespace loader::screens
@@ -32,10 +33,22 @@ void MainScreen::buildContent(ui::UiContext& context, std::size_t startProduct)
     carousel_ = &root->add<ui::ProductCarousel>();
     carousel_->style().flexGrow = 1.0F;
     for (const ProductInfo& product : products())
-        carousel_->addProduct(product.name, product.art);
+        carousel_->addProduct(product.name, product.art, product.comingSoon);
     carousel_->jumpTo(startProduct);
+
+    message_ = &root->add<ui::InlineMessage>();
+    message_->style().width = 320.0F;
+
     carousel_->setOnActivate([this](std::size_t index)
-                             { services_.navigator.showProduct(username_, index); });
+                             {
+                                 // Only "Rob Run" (index 0) can be opened.
+                                 if (index == 0)
+                                 {
+                                     services_.navigator.showProduct(username_, index);
+                                     return;
+                                 }
+                                 message_->show(U"Coming soon", ui::TextTone::Danger);
+                             });
 
     content_ = std::move(root);
 }

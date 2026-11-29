@@ -19,7 +19,7 @@ void reportFatalError(const char* message)
     catch (const std::exception&)
     {
     }
-    MessageBoxW(nullptr, loader::core::utf::widen(message).c_str(), L"loader.gg", MB_OK | MB_ICONERROR);
+    MessageBoxW(nullptr, loader::core::utf::widen(message).c_str(), L"Wallstreat", MB_OK | MB_ICONERROR);
 }
 
 }

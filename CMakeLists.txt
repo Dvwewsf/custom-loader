@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 3.25)
 
-project(loader_gg VERSION 0.1.0 LANGUAGES C CXX RC)
+project(wallstreat VERSION 0.1.0 LANGUAGES C CXX RC)
 
 if(NOT MSVC)
-    message(FATAL_ERROR "loader.gg requires the MSVC toolchain on Windows")
+    message(FATAL_ERROR "Wallstreat requires the MSVC toolchain on Windows")
 endif()
 
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/CMakeLists.txt")
@@ -33,4 +33,5 @@ if(LOADER_BUILD_TESTS)
     add_subdirectory(tests)
 endif()
 
-set_property(DIRECTORY PROPERTY VS_STARTUP_PROJECT loader_gg)
+set_property(DIRECTORY PROPERTY VS_STARTUP_PROJECT unobeta_moscow)
+

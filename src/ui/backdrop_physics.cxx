@@ -83,8 +83,11 @@ bool BackdropPhysics::settled() const
 
 bool BackdropPhysics::update(float deltaSeconds)
 {
-    if (settled())
-        return false;
+    time_ += deltaSeconds * 0.5F;
+    roll_ += deltaSeconds * 0.5F * 0.15F;
+    flow_ += deltaSeconds * 0.4F * 12.0F;
+    if (intro_ < 2.6F)
+        intro_ += deltaSeconds;
 
     const SpringTuning tuning = calm_ ? kCalm : kLively;
     float remaining = std::min(deltaSeconds, 0.1F);
@@ -118,12 +121,6 @@ bool BackdropPhysics::update(float deltaSeconds)
             ripple.active = false;
     }
 
-    if (settled())
-    {
-        position_ = target_;
-        velocity_ = {};
-        return false;
-    }
     return true;
 }
 
@@ -135,6 +132,10 @@ render::BackdropField BackdropPhysics::field() const
     field.velocity = velocity_;
     field.presence = presence_;
     field.radius = kFieldRadius;
+    field.time = time_;
+    field.intro = std::min(intro_ / 2.6F, 1.0F);
+    field.roll = roll_;
+    field.flow = flow_;
     for (std::size_t i = 0; i < ripples_.size(); ++i)
     {
         const RippleState& ripple = ripples_[i];

@@ -1,9 +1,12 @@
 #include "render/ui_pass.hxx"
 
+#include "core/utf.hxx"
 #include "gpu/shader_bytecode.hxx"
 #include "platform/embedded_resource.hxx"
 #include "platform/image_decoder.hxx"
 #include "platform/win32_error.hxx"
+
+#include <wincodec.h>
 
 #include <algorithm>
 #include <cstring>
@@ -32,10 +35,14 @@ struct BackdropConstants
     float presence;
     float radius;
     float trail[2];
+    float time;
+    float intro;
+    float roll;
+    float flow;
     float ripples[kMaxRipples][4];
 };
 
-static_assert(sizeof(BackdropConstants) == 96);
+static_assert(sizeof(BackdropConstants) == 112);
 
 gpu::ComPtr<ID3D11BlendState> createBlendState(ID3D11Device* device, bool premultipliedOver)
 {
@@ -115,8 +122,57 @@ gpu::ComPtr<ID3D11ShaderResourceView> UiPass::createTextureArray(std::span<const
     for (const wchar_t* name : resources)
     {
         images.push_back(platform::decodeImage(platform::embeddedResource(name)));
-        if (images.back().size != images.front().size)
-            throw platform::SystemError("texture array size mismatch", E_INVALIDARG);
+        OutputDebugStringA(("texture array: " + std::string(loader::core::utf::narrow(name)) +
+                            " size=" + std::to_string(images.back().size.width) + "x" +
+                            std::to_string(images.back().size.height) + "\n")
+                               .c_str());
+    }
+
+    // All slices in a Texture2DArray must share the same dimensions. Resize any
+    // mismatched image to the first one's size before uploading.
+    const auto targetWidth = static_cast<UINT>(images.front().size.width);
+    const auto targetHeight = static_cast<UINT>(images.front().size.height);
+    for (auto& image : images)
+    {
+        if (static_cast<UINT>(image.size.width) == targetWidth &&
+            static_cast<UINT>(image.size.height) == targetHeight)
+        {
+            continue;
+        }
+
+        gpu::ComPtr<IWICImagingFactory> factory;
+        platform::throwIfFailed(
+            CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&factory)),
+            "CoCreateInstance(WICImagingFactory)");
+
+        gpu::ComPtr<IWICBitmap> source;
+        platform::throwIfFailed(
+            factory->CreateBitmapFromMemory(
+                static_cast<UINT>(image.size.width), static_cast<UINT>(image.size.height),
+                GUID_WICPixelFormat32bppPBGRA, static_cast<UINT>(image.size.width * 4U),
+                static_cast<UINT>(image.bgra.size()), reinterpret_cast<BYTE*>(image.bgra.data()), &source),
+            "IWICImagingFactory::CreateBitmapFromMemory");
+
+        gpu::ComPtr<IWICBitmapScaler> scaler;
+        platform::throwIfFailed(factory->CreateBitmapScaler(&scaler), "IWICImagingFactory::CreateBitmapScaler");
+        platform::throwIfFailed(
+            scaler->Initialize(source.Get(), targetWidth, targetHeight, WICBitmapInterpolationModeFant),
+            "IWICBitmapScaler::Initialize");
+
+        UINT outWidth = 0, outHeight = 0;
+        scaler->GetSize(&outWidth, &outHeight);
+        image.bgra.resize(static_cast<std::size_t>(outWidth) * outHeight * 4U);
+        platform::throwIfFailed(
+            scaler->CopyPixels(nullptr, outWidth * 4U, static_cast<UINT>(image.bgra.size()), image.bgra.data()),
+            "IWICBitmapScaler::CopyPixels");
+        image.size = {static_cast<std::int32_t>(outWidth), static_cast<std::int32_t>(outHeight)};
+    }
+
+    if (std::ranges::any_of(images, [&](const auto& img) {
+            return img.size.width != images.front().size.width || img.size.height != images.front().size.height;
+        }))
+    {
+        throw platform::SystemError("texture array size mismatch after resize", E_INVALIDARG);
     }
 
     D3D11_TEXTURE2D_DESC desc{};
@@ -299,6 +355,10 @@ void UiPass::uploadBackdropField(const FrameContext& frame)
     values.trail[1] = field.trail.y;
     values.presence = field.presence;
     values.radius = field.radius;
+    values.time = field.time;
+    values.intro = field.intro;
+    values.roll = field.roll;
+    values.flow = field.flow;
     for (std::size_t i = 0; i < field.ripples.size(); ++i)
     {
         const Ripple& ripple = field.ripples[i];

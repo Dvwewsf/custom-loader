@@ -1,4 +1,3 @@
-#include "hero.hlsli"
 #include "sdf.hlsli"
 
 cbuffer FrameConstants : register(b0)
@@ -15,6 +14,10 @@ cbuffer BackdropField : register(b1)
     float fieldPresence;
     float fieldRadius;
     float2 fieldTrail;
+    float fieldTime;
+    float fieldIntro;
+    float fieldRoll;
+    float fieldFlow;
     float4 fieldRipples[4];
 };
 
@@ -203,6 +206,7 @@ struct Disturbance
 };
 
 Disturbance backdropDisturbance(float2 pixel, float pixelToPattern)
+
 {
     Disturbance result;
     result.warp = float2(0.0, 0.0);
@@ -248,20 +252,74 @@ Disturbance backdropDisturbance(float2 pixel, float pixelToPattern)
     return result;
 }
 
-float4 shadeHero(ShapeInstance shape, float2 fromCenter, float2 halfSize, float2 pixel)
+float hash11(float n)
+{
+    return frac(sin(n * 91.3458) * 47453.5453);
+}
+
+float hash21(float2 p)
+{
+    p = frac(p * float2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return frac(p.x * p.y);
+}
+
+float snowLayer(float2 local, float spacing, float fallSpeed, float size, float opacity, float seed)
+{
+    // Move the sampled grid downward, so the flakes themselves drift toward the bottom.
+    float2 grid = local / spacing;
+    grid.y += fieldTime * fallSpeed / spacing;
+    float2 cell = floor(grid);
+    float2 fraction = frac(grid);
+    float flakes = 0.0;
+
+    [unroll]
+    for (int y = -1; y <= 1; ++y)
+    {
+        [unroll]
+        for (int x = -1; x <= 1; ++x)
+        {
+            float2 id = cell + float2((float)x, (float)y);
+            float2 random = float2(hash21(id + seed), hash21(id + seed + 37.17));
+            float2 offset = (float2((float)x, (float)y) + 0.18 + 0.64 * random - fraction) * spacing;
+            float sway = sin(fieldTime * (0.45 + seed * 0.03) + id.y * 1.7 + id.x * 1.1 + seed) * spacing * 0.12;
+            offset.x += sway;
+            float radius = size * lerp(0.72, 1.28, hash21(id + seed + 91.4));
+            float distanceSquared = offset.x * offset.x + offset.y * offset.y * 0.72;
+            float radiusSquared = max(radius * radius, 0.01);
+            flakes += (1.0 - smoothstep(radiusSquared * 0.25, radiusSquared, distanceSquared)) * opacity;
+        }
+    }
+    return flakes;
+}
+
+float4 shadeSlats(ShapeInstance shape, float2 fromCenter, float2 halfSize, float2 pixel)
 {
     float radius = cornerRadiusAt(fromCenter, shape.radii);
     float coverage = saturate(0.5 - roundedBoxDistance(fromCenter, halfSize, radius));
+    if (coverage <= 0.0)
+        return float4(0, 0, 0, 0);
+
+    // Local panel coordinates keep the snow inside the panel at every screen position.
     float2 local = pixel - shape.rect.xy;
-    float pixelToPattern = 0.5 / max(shape.params1.z, 1.0);
-    Disturbance disturbance = backdropDisturbance(pixel, pixelToPattern);
-    float3 chrome = liquidChrome(local * pixelToPattern + disturbance.warp, shape.params1.x, 0.035, disturbance.gradient) *
-                    shape.params1.y * (1.0 + 0.35 * disturbance.glow);
-    float vertical = saturate(local.y / max(shape.rect.w, 1.0));
-    float fade = lerp(1.0, 1.0 - shape.params1.w, smoothstep(0.0, 0.75, vertical));
-    float vignette = saturate(1.0 - 0.45 * dot(fromCenter / halfSize, fromCenter / halfSize) * 0.5);
-    float3 rgb = chrome * vignette * fade * shape.fill.rgb;
-    return float4(rgb * shape.fill.a, shape.fill.a) * coverage;
+    float2 uv = saturate(local / max(shape.rect.zw, 1.0));
+    float vignette = 1.0 - 0.25 * dot((uv - 0.5) * float2(1.0, 0.85), (uv - 0.5) * float2(1.0, 0.85));
+    float3 color = lerp(float3(0.026, 0.022, 0.043), float3(0.008, 0.008, 0.016), smoothstep(0.0, 1.0, uv.y));
+    float ambient = exp(-dot((uv - float2(0.72, 0.20)) * float2(1.2, 1.0), (uv - float2(0.72, 0.20)) * float2(1.2, 1.0)) * 5.0);
+    color += float3(0.025, 0.014, 0.055) * ambient;
+    color *= vignette;
+
+    float snow = snowLayer(local, 34.0, 12.0, 0.9, 0.20, 3.1);
+    snow += snowLayer(local, 59.0, 23.0, 1.8, 0.25, 11.7);
+    snow += snowLayer(local, 96.0, 37.0, 3.0, 0.31, 23.4);
+    color += saturate(snow) * float3(0.82, 0.87, 1.0);
+
+    float2 fieldOffset = (pixel - fieldPosition) / max(fieldRadius, 1.0);
+    float cursorGlow = exp(-dot(fieldOffset, fieldOffset) * 2.4) * fieldPresence;
+    color += float3(0.045, 0.025, 0.09) * cursorGlow;
+
+    float alpha = coverage * shape.fill.a * saturate(fieldIntro);
+    return float4(color * alpha, alpha);
 }
 
 float4 shadeArt(ShapeInstance shape, float2 fromCenter, float2 halfSize, float2 pixel)
@@ -271,11 +329,13 @@ float4 shadeArt(ShapeInstance shape, float2 fromCenter, float2 halfSize, float2 
     float2 uv = (pixel - shape.rect.xy) / shape.rect.zw;
     float hover = shape.params1.y;
 
+    // Aspect-fill (crop-to-fill): scale UVs up so the image covers the entire card,
+    // cropping from the center instead of letterboxing.
     float cardAspect = shape.rect.z / shape.rect.w;
-    float imageAspect = 2.0 / 3.0;
-    float2 fit = cardAspect > imageAspect ? float2(1.0, imageAspect / cardAspect) : float2(cardAspect / imageAspect, 1.0);
-    float zoom = 1.0 + 0.07 * hover;
-    float2 sampleUv = (uv - 0.5) * fit / zoom + 0.5;
+    float imageAspect = 2.0F / 3.0F;
+    float scaleX = max(cardAspect / imageAspect, 1.0);
+    float scaleY = max(imageAspect / cardAspect, 1.0);
+    float2 sampleUv = (uv - 0.5F) * float2(scaleX, scaleY) + 0.5F;
 
     float3 rgb = artImages.Sample(glyphSampler, float3(sampleUv, shape.params1.x)).rgb;
     rgb *= 1.0 + 0.1 * hover;
@@ -326,7 +386,7 @@ float4 psMain(VertexOutput input) : SV_Target
     else if (kind == kindGlyph)
         color = shadeGlyph(shape, input.pixel);
     else if (kind == kindHero)
-        color = shadeHero(shape, fromCenter, halfSize, input.pixel);
+        color = shadeSlats(shape, fromCenter, halfSize, input.pixel);
     else if (kind == kindArt)
         color = shadeArt(shape, fromCenter, halfSize, input.pixel);
     else if (kind == kindFlag)

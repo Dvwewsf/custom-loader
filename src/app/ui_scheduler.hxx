@@ -3,6 +3,7 @@
 #include "auth/scheduler.hxx"
 
 #include <chrono>
+#include <mutex>
 #include <optional>
 #include <vector>
 
@@ -28,8 +29,10 @@ private:
         std::function<void()> task;
     };
 
+    mutable std::mutex mutex_;
     std::vector<Entry> entries_;
     auth::TimerId nextId_ = 1;
 };
+
 
 }

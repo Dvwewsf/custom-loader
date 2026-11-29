@@ -60,7 +60,7 @@ Shell::Shell(ui::UiContext& context, WindowControls& controls) : Widget(context)
     headerSlot_ =
         &header_->add<ui::Stack>(ui::layout::Axis::Row, 0.0F, core::Insets{}, ui::layout::Align::Center);
     headerSlot_->style().flexGrow = 1.0F;
-    title_ = &headerSlot_->add<ui::Label>(U"loader.gg", theme.type.headerTitle, ui::TextTone::Primary);
+    title_ = &headerSlot_->add<ui::Label>(U"Wallstreat", theme.type.headerTitle, ui::TextTone::Primary);
     title_->style().flexGrow = 1.0F;
 
     auto& minimize = header_->add<ui::IconButton>(ui::icons::kMinimize, ui::IconButton::Tone::Neutral);

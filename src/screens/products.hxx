@@ -21,9 +21,10 @@ struct ProductInfo
     render::ArtImage art;
     ui::Str description;
     InjectionType injection;
+    bool comingSoon = false;
 };
 
-inline constexpr std::size_t kDefaultProduct = 2;
+inline constexpr std::size_t kDefaultProduct = 0;
 
 std::span<const ProductInfo> products();
 

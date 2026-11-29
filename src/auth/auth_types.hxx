@@ -19,14 +19,12 @@ enum class AuthError
 
 struct SignInRequest
 {
-    std::u32string username;
-    core::SecretString password;
+    std::u32string licenseKey;
 };
 
 struct RegisterRequest
 {
-    std::u32string username;
-    core::SecretString password;
+    std::u32string licenseKey;
 };
 
 struct ActivationRequest
@@ -46,11 +44,19 @@ struct AuthResult
 {
     std::optional<AuthError> error;
     std::optional<LicenseDuration> duration;
+    std::optional<std::u32string> customMessage;
 
     bool success() const { return !error.has_value(); }
     static AuthResult ok() { return {}; }
-    static AuthResult failure(AuthError reason) { return {reason, std::nullopt}; }
-    static AuthResult activated(LicenseDuration length) { return {std::nullopt, length}; }
+    static AuthResult failure(AuthError reason, std::optional<std::u32string> msg = std::nullopt)
+    {
+        return {reason, std::nullopt, std::move(msg)};
+    }
+    static AuthResult activated(LicenseDuration length, std::optional<std::u32string> msg = std::nullopt)
+    {
+        return {std::nullopt, length, std::move(msg)};
+    }
 };
+
 
 }

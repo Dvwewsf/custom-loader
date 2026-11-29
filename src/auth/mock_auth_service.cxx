@@ -23,28 +23,16 @@ private:
     TimerId timer_;
 };
 
-AuthResult decideSignIn(std::u32string_view username)
+AuthResult decideSignIn(std::u32string_view licenseKey)
 {
     if constexpr (core::kDebugBuild)
     {
-        if (username == U"error.invalid")
-            return AuthResult::failure(AuthError::InvalidCredentials);
-        if (username == U"error.network")
+        if (licenseKey == U"error.invalid")
+            return AuthResult::failure(AuthError::InvalidLicense);
+        if (licenseKey == U"error.network")
             return AuthResult::failure(AuthError::NetworkUnavailable);
-        if (username == U"error.locked")
+        if (licenseKey == U"error.locked")
             return AuthResult::failure(AuthError::AccountLocked);
-    }
-    return AuthResult::ok();
-}
-
-AuthResult decideRegistration(std::u32string_view username)
-{
-    if constexpr (core::kDebugBuild)
-    {
-        if (username == U"taken.name")
-            return AuthResult::failure(AuthError::UsernameTaken);
-        if (username == U"error.network")
-            return AuthResult::failure(AuthError::NetworkUnavailable);
     }
     return AuthResult::ok();
 }
@@ -94,13 +82,13 @@ std::unique_ptr<PendingOperation> MockAuthService::schedule(AuthResult result, C
 
 std::unique_ptr<PendingOperation> MockAuthService::signIn(SignInRequest request, Completion completion)
 {
-    return schedule(decideSignIn(request.username), std::move(completion));
+    return schedule(decideSignIn(request.licenseKey), std::move(completion));
 }
 
 std::unique_ptr<PendingOperation> MockAuthService::registerAccount(RegisterRequest request,
                                                                    Completion completion)
 {
-    return schedule(decideRegistration(request.username), std::move(completion));
+    return schedule(decideSignIn(request.licenseKey), std::move(completion));
 }
 
 std::unique_ptr<PendingOperation> MockAuthService::activateProduct(ActivationRequest request,

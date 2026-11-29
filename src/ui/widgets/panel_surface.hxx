@@ -14,6 +14,7 @@ public:
 
 protected:
     void paintSelf(PaintContext& context) override;
+    bool clipsChildren() const override { return true; }
 
 private:
     bool backdropAvailable_ = false;

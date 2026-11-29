@@ -18,8 +18,7 @@ constexpr float kScreenMargin = 32.0F;
 constexpr std::chrono::milliseconds kLanguageWarmDelay{1500};
 constexpr std::chrono::milliseconds kLanguageWarmStep{120};
 constexpr std::chrono::milliseconds kLanguageWarmRetry{250};
-constexpr std::array kStartupWarmScreens = {screens::WarmScreen::Register,
-                                            screens::WarmScreen::Welcome,
+constexpr std::array kStartupWarmScreens = {screens::WarmScreen::Login,
                                             screens::WarmScreen::Main,
                                             screens::WarmScreen::Product};
 constexpr std::array<unsigned, 4> kDebugDpis = {96, 120, 144, 192};
@@ -48,7 +47,7 @@ Application::GpuResources::GpuResources(core::SizeI swapChainSize, text::GlyphCa
 
 Application::Application()
     : theme_(ui::theme::makeDarkGlassTheme()),
-      window_(*this, platform::OverlayDesc{kStageSize, kLoginPanelSize, theme_.radii.panel, L"loader.gg"}),
+      window_(*this, platform::OverlayDesc{kStageSize, kLoginPanelSize, theme_.radii.panel, L"Wallstreat"}),
       clipboard_(window_.inputHandle()), logger_(paths_), vault_(paths_), settings_(paths_),
       auth_(scheduler_), ui_(theme_, fonts_, clipboard_, [this] { requestFrame(); })
 {

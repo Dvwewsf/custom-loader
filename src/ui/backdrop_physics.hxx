@@ -37,6 +37,10 @@ private:
     float presence_ = 0.0F;
     bool inside_ = false;
     bool calm_ = false;
+    float time_ = 0.0F;
+    float intro_ = 0.0F;
+    float roll_ = 0.0F;
+    float flow_ = 0.0F;
     std::array<RippleState, render::kMaxRipples> ripples_{};
 };
 

@@ -102,6 +102,7 @@ enum class Str : int
     DescRainbowSix,
     DescCallOfDuty,
     DescGtaV,
+    ComingSoon,
     Count,
 };
 

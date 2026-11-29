@@ -1,4 +1,4 @@
-# loader.gg
+# Wallstreat
 
 A Windows desktop loader with a hand-built, GPU-rendered "liquid glass" interface. No Electron, no web view, no Dear ImGui: the UI framework, renderer, text stack and widgets are written from scratch in C++23 on top of Direct3D 11.
 
@@ -38,7 +38,7 @@ build.bat            :: Release
 build.bat Debug
 ```
 
-The executable is written to `build\bin\<Config>\loader.gg.exe`. CMake's own files go to `build\intermediate\`, which also contains the Visual Studio solution (`loader_gg.slnx`).
+The executable is written to `build\bin\<Config>\Wallstreat.exe`. CMake's own files go to `build\intermediate\`, which also contains the Visual Studio solution (`wallstreat.slnx`).
 
 Link-time optimisation is off by default; enable it with `cmake --preset default -DLOADER_ENABLE_LTO=ON`.
 
@@ -51,7 +51,8 @@ Link-time optimisation is off by default; enable it with `cmake --preset default
 
 Debug builds also simulate failures: usernames `error.invalid`, `error.network`, `error.locked` and `taken.name`, and keys starting with `ZZZZ` (invalid) or `NNNN` (network error).
 
-Settings and the saved login live in `%LOCALAPPDATA%\loader.gg\`.
+Settings and the saved login live in `%LOCALAPPDATA%\Wallstreat\`.
+
 
 ## Project layout
 

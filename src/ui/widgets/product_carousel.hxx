@@ -19,7 +19,7 @@ class ProductCarousel : public Widget
 public:
     explicit ProductCarousel(UiContext& context);
 
-    void addProduct(std::u32string title, render::ArtImage image);
+    void addProduct(std::u32string title, render::ArtImage image, bool comingSoon = false);
     void setOnActivate(std::function<void(std::size_t)> handler) { onActivate_ = std::move(handler); }
 
     std::size_t selectedIndex() const { return selected_; }
@@ -52,6 +52,7 @@ private:
         std::u32string title;
         render::ArtImage image;
         text::ShapedText shaped;
+        bool comingSoon = false;
         animation::Animated hover;
         animation::Animated press;
     };

@@ -11,7 +11,7 @@ namespace loader::storage
 namespace
 {
 
-constexpr char kEntropy[] = "loader.gg/vault/v1";
+constexpr char kEntropy[] = "wallstreat/vault/v1";
 
 DATA_BLOB entropyBlob()
 {
@@ -28,7 +28,7 @@ std::optional<std::vector<std::byte>> protectForCurrentUser(std::span<const std:
     DATA_BLOB output{};
 
     if (!CryptProtectData(
-            &input, L"loader.gg credentials", &entropy, nullptr, nullptr, CRYPTPROTECT_UI_FORBIDDEN, &output))
+            &input, L"Wallstreat credentials", &entropy, nullptr, nullptr, CRYPTPROTECT_UI_FORBIDDEN, &output))
         return std::nullopt;
 
     std::vector<std::byte> result(output.cbData);

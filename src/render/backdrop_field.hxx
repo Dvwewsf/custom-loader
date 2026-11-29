@@ -24,6 +24,10 @@ struct BackdropField
     core::Vec2 velocity;
     float presence = 0.0F;
     float radius = 1.0F;
+    float time = 0.0F;
+    float intro = 1.0F;
+    float roll = 0.0F;
+    float flow = 0.0F;
     std::array<Ripple, kMaxRipples> ripples{};
 };
 

@@ -4,8 +4,6 @@
 #include "screens/login/login_screen.hxx"
 #include "screens/main/main_screen.hxx"
 #include "screens/product/product_screen.hxx"
-#include "screens/register/register_screen.hxx"
-#include "screens/welcome/welcome_screen.hxx"
 
 namespace loader::screens
 {
@@ -65,14 +63,16 @@ void Router::showLogin(std::optional<LoginPrefill> prefill)
 
 void Router::showRegister()
 {
-    present(std::make_unique<RegisterScreen>(context_, services_), TransitionKind::SlideForward, true);
+    // Регистрация отключена — вход только по ключу.
+    present(std::make_unique<LoginScreen>(context_, services_, std::nullopt),
+            TransitionKind::SlideForward,
+            true);
 }
 
 void Router::showWelcome(std::u32string username)
 {
-    present(std::make_unique<WelcomeScreen>(context_, services_, std::move(username)),
-            TransitionKind::Morph,
-            true);
+    // Приветствие пропущено — вход сразу на главный экран.
+    showMain(std::move(username));
 }
 
 void Router::showMain(std::u32string username, std::size_t product)
